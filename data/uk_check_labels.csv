@@ -1,0 +1,21 @@
+id,source,title,company,location,label
+uk01,log row 273,Graduate Software Engineer,Ping Technology Labs,Manchester,software_engineering
+uk02,log row 435,Junior-Mid Software Developer,Finset Ltd,Chelmsford,software_engineering
+uk03,log row 434,AI Creator and Builder (Junior),Hynesense (William Hynes Group),Gateshead,ai_ml
+uk04,log row 447,Junior Functional Test Engineer,Solid State Logic,Kidlington,qa_test
+uk05,log row 41,Graduate DevOps Engineer,Aviva,Bristol,devops_cloud
+uk06,Indeed listing,Graduate Computer Science & AI Engineer,Amentum,Manchester,ai_ml
+uk07,Indeed listing,Cloud Operations Engineer,OrderYOYO,Manchester,devops_cloud
+uk08,Indeed listing,Power BI Developer,SThree,Leeds,data_bi
+uk09,Indeed listing,Data Analyst II,Computer Futures,Manchester,data_bi
+uk10,Indeed listing,React Developer,SThree,Leeds,software_engineering
+uk11,Indeed listing,Senior AI Engineer,Bluefish AI,London,ai_ml
+uk12,Indeed listing,Software Quality Assurance Analyst,Eckoh,Hemel Hempstead,qa_test
+uk13,Indeed listing,Test Analyst,CSM Consulting Services,Slough,qa_test
+uk14,Indeed listing,IT Support Analyst,PDL Finance (Mr Lender),Loughton,it_support
+uk15,Indeed listing,Service Desk Engineer,Falx Group,York,it_support
+uk16,Indeed listing,1st Line Support Engineer,777 Networks,Leeds,it_support
+uk17,Indeed listing,Junior Data Analyst Apprenticeship,Baltic Apprenticeships (VLUK),Manchester,data_bi
+uk18,Indeed listing,Cloud Operations Engineer,Klipboard,Barnsley,devops_cloud
+uk19,Indeed listing,Software Developer Intern,Novacoast,Manchester,software_engineering
+uk20,Indeed listing,Head of Data Science,Uncapped,London,ai_ml

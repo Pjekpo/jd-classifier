@@ -1,0 +1,17 @@
+# Render Blueprint: New > Blueprint, pick this repo. Free plan, Docker runtime.
+services:
+  - type: web
+    name: jd-classifier
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass   # only deploy commits whose GitHub Actions checks passed
+    envVars:
+      - key: SUPABASE_URL
+        sync: false               # set in the Render dashboard
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: LOG_INPUT_TEXT
+        value: "true"

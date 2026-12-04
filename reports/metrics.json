@@ -1,0 +1,417 @@
+{
+  "model_version": "tfidf-logreg-v1",
+  "train_rows": 2400,
+  "best_C": 5,
+  "cv_macro_f1": 0.8972,
+  "cv_results": {
+    "0.5": 0.8934,
+    "1": 0.8947,
+    "2": 0.8964,
+    "5": 0.8972,
+    "10": 0.8972,
+    "20": 0.8964
+  },
+  "grid_search_seconds": 26.3,
+  "inference_ms_per_doc": 0.202,
+  "test": {
+    "n": 600,
+    "accuracy": 0.92,
+    "macro_f1": 0.9199,
+    "per_class": {
+      "software_engineering": {
+        "precision": 0.8624,
+        "recall": 0.94,
+        "f1-score": 0.8995,
+        "support": 100.0
+      },
+      "data_bi": {
+        "precision": 0.8558,
+        "recall": 0.89,
+        "f1-score": 0.8725,
+        "support": 100.0
+      },
+      "ai_ml": {
+        "precision": 0.9432,
+        "recall": 0.83,
+        "f1-score": 0.883,
+        "support": 100.0
+      },
+      "qa_test": {
+        "precision": 0.9798,
+        "recall": 0.97,
+        "f1-score": 0.9749,
+        "support": 100.0
+      },
+      "devops_cloud": {
+        "precision": 0.9381,
+        "recall": 0.91,
+        "f1-score": 0.9239,
+        "support": 100.0
+      },
+      "it_support": {
+        "precision": 0.9515,
+        "recall": 0.98,
+        "f1-score": 0.9655,
+        "support": 100.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        94,
+        3,
+        0,
+        1,
+        2,
+        0
+      ],
+      [
+        3,
+        89,
+        4,
+        1,
+        1,
+        2
+      ],
+      [
+        5,
+        10,
+        83,
+        0,
+        1,
+        1
+      ],
+      [
+        1,
+        0,
+        0,
+        97,
+        0,
+        2
+      ],
+      [
+        6,
+        2,
+        1,
+        0,
+        91,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        2,
+        98
+      ]
+    ]
+  },
+  "majority_baseline_test": {
+    "n": 600,
+    "accuracy": 0.1667,
+    "macro_f1": 0.0476,
+    "per_class": {
+      "software_engineering": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 100.0
+      },
+      "data_bi": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 100.0
+      },
+      "ai_ml": {
+        "precision": 0.1667,
+        "recall": 1.0,
+        "f1-score": 0.2857,
+        "support": 100.0
+      },
+      "qa_test": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 100.0
+      },
+      "devops_cloud": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 100.0
+      },
+      "it_support": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 100.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        0,
+        0,
+        100,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        100,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        100,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        100,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        100,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        100,
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  "uk_check": {
+    "n": 20,
+    "accuracy": 0.9,
+    "macro_f1": 0.9048,
+    "per_class": {
+      "software_engineering": {
+        "precision": 1.0,
+        "recall": 0.75,
+        "f1-score": 0.8571,
+        "support": 4.0
+      },
+      "data_bi": {
+        "precision": 0.75,
+        "recall": 1.0,
+        "f1-score": 0.8571,
+        "support": 3.0
+      },
+      "ai_ml": {
+        "precision": 1.0,
+        "recall": 0.75,
+        "f1-score": 0.8571,
+        "support": 4.0
+      },
+      "qa_test": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 3.0
+      },
+      "devops_cloud": {
+        "precision": 0.75,
+        "recall": 1.0,
+        "f1-score": 0.8571,
+        "support": 3.0
+      },
+      "it_support": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 3.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        3,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        3,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        3,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        3,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        3,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        3
+      ]
+    ],
+    "rows": [
+      {
+        "id": "uk01",
+        "title": "Graduate Software Engineer",
+        "label": "software_engineering",
+        "predicted": "devops_cloud"
+      },
+      {
+        "id": "uk02",
+        "title": "Junior-Mid Software Developer",
+        "label": "software_engineering",
+        "predicted": "software_engineering"
+      },
+      {
+        "id": "uk03",
+        "title": "AI Creator and Builder (Junior)",
+        "label": "ai_ml",
+        "predicted": "ai_ml"
+      },
+      {
+        "id": "uk04",
+        "title": "Junior Functional Test Engineer",
+        "label": "qa_test",
+        "predicted": "qa_test"
+      },
+      {
+        "id": "uk05",
+        "title": "Graduate DevOps Engineer",
+        "label": "devops_cloud",
+        "predicted": "devops_cloud"
+      },
+      {
+        "id": "uk06",
+        "title": "Graduate Computer Science & AI Engineer",
+        "label": "ai_ml",
+        "predicted": "data_bi"
+      },
+      {
+        "id": "uk07",
+        "title": "Cloud Operations Engineer",
+        "label": "devops_cloud",
+        "predicted": "devops_cloud"
+      },
+      {
+        "id": "uk08",
+        "title": "Power BI Developer",
+        "label": "data_bi",
+        "predicted": "data_bi"
+      },
+      {
+        "id": "uk09",
+        "title": "Data Analyst II",
+        "label": "data_bi",
+        "predicted": "data_bi"
+      },
+      {
+        "id": "uk10",
+        "title": "React Developer",
+        "label": "software_engineering",
+        "predicted": "software_engineering"
+      },
+      {
+        "id": "uk11",
+        "title": "Senior AI Engineer",
+        "label": "ai_ml",
+        "predicted": "ai_ml"
+      },
+      {
+        "id": "uk12",
+        "title": "Software Quality Assurance Analyst",
+        "label": "qa_test",
+        "predicted": "qa_test"
+      },
+      {
+        "id": "uk13",
+        "title": "Test Analyst",
+        "label": "qa_test",
+        "predicted": "qa_test"
+      },
+      {
+        "id": "uk14",
+        "title": "IT Support Analyst",
+        "label": "it_support",
+        "predicted": "it_support"
+      },
+      {
+        "id": "uk15",
+        "title": "Service Desk Engineer",
+        "label": "it_support",
+        "predicted": "it_support"
+      },
+      {
+        "id": "uk16",
+        "title": "1st Line Support Engineer",
+        "label": "it_support",
+        "predicted": "it_support"
+      },
+      {
+        "id": "uk17",
+        "title": "Junior Data Analyst Apprenticeship",
+        "label": "data_bi",
+        "predicted": "data_bi"
+      },
+      {
+        "id": "uk18",
+        "title": "Cloud Operations Engineer",
+        "label": "devops_cloud",
+        "predicted": "devops_cloud"
+      },
+      {
+        "id": "uk19",
+        "title": "Software Developer Intern",
+        "label": "software_engineering",
+        "predicted": "software_engineering"
+      },
+      {
+        "id": "uk20",
+        "title": "Head of Data Science",
+        "label": "ai_ml",
+        "predicted": "ai_ml"
+      }
+    ]
+  }
+}
