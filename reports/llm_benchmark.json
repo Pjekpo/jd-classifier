@@ -1,0 +1,110 @@
+{
+  "model": "gpt-4o-mini",
+  "prompt": "You classify tech job descriptions into exactly one role family.\n\nRole families:\n- software_engineering: building software or web applications (front-end, back-end, full-stack, mobile, general developer roles).\n- data_bi: data analysis, data engineering, BI, reporting, dashboards, SQL/ETL and databases.\n- ai_ml: machine learning, data science, AI/LLM engineering, AI agents and AI-driven automation (RPA, Power Automate).\n- qa_test: software testing and quality assurance, manual or automated.\n- devops_cloud: DevOps, SRE, cloud platforms, infrastructure as code, CI/CD and platform operations.\n- it_support: IT support, service desk, helpdesk, system and network administration.\n\nPick the family that best describes the job's main day-to-day work.",
+  "max_input_chars": 4000,
+  "prices_per_1m_tokens": {
+    "input": 0.15,
+    "output": 0.6
+  },
+  "run_at": "2026-12-12 10:21",
+  "test": {
+    "n": 600,
+    "accuracy": 0.915,
+    "macro_f1": 0.9152,
+    "per_class": {
+      "software_engineering": {
+        "precision": 0.9029,
+        "recall": 0.93,
+        "f1-score": 0.9163,
+        "support": 100.0
+      },
+      "data_bi": {
+        "precision": 0.8713,
+        "recall": 0.88,
+        "f1-score": 0.8756,
+        "support": 100.0
+      },
+      "ai_ml": {
+        "precision": 0.9247,
+        "recall": 0.86,
+        "f1-score": 0.8912,
+        "support": 100.0
+      },
+      "qa_test": {
+        "precision": 0.9804,
+        "recall": 1.0,
+        "f1-score": 0.9901,
+        "support": 100.0
+      },
+      "devops_cloud": {
+        "precision": 0.8348,
+        "recall": 0.96,
+        "f1-score": 0.893,
+        "support": 100.0
+      },
+      "it_support": {
+        "precision": 1.0,
+        "recall": 0.86,
+        "f1-score": 0.9247,
+        "support": 100.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        93,
+        2,
+        1,
+        1,
+        3,
+        0
+      ],
+      [
+        6,
+        88,
+        4,
+        0,
+        2,
+        0
+      ],
+      [
+        3,
+        8,
+        86,
+        0,
+        3,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        100,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        2,
+        0,
+        96,
+        0
+      ],
+      [
+        0,
+        2,
+        0,
+        1,
+        11,
+        86
+      ]
+    ],
+    "set": "test",
+    "failed_calls": 0,
+    "input_tokens": 341726,
+    "output_tokens": 3919,
+    "cost_usd": 0.0536,
+    "cost_per_1000_usd": 0.0894,
+    "mean_latency_ms": 720.6
+  }
+}
