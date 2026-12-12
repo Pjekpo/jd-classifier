@@ -6,11 +6,11 @@
     "input": 0.15,
     "output": 0.6
   },
-  "run_at": "2026-12-12 10:35",
+  "run_at": "2026-12-12 10:38",
   "test": {
     "n": 600,
-    "accuracy": 0.9117,
-    "macro_f1": 0.9117,
+    "accuracy": 0.9133,
+    "macro_f1": 0.9136,
     "per_class": {
       "software_engineering": {
         "precision": 0.9029,
@@ -19,33 +19,33 @@
         "support": 100.0
       },
       "data_bi": {
-        "precision": 0.8713,
-        "recall": 0.88,
-        "f1-score": 0.8756,
+        "precision": 0.8812,
+        "recall": 0.89,
+        "f1-score": 0.8856,
         "support": 100.0
       },
       "ai_ml": {
-        "precision": 0.9247,
+        "precision": 0.9348,
         "recall": 0.86,
-        "f1-score": 0.8912,
+        "f1-score": 0.8958,
         "support": 100.0
       },
       "qa_test": {
-        "precision": 0.9709,
-        "recall": 1.0,
-        "f1-score": 0.9852,
+        "precision": 0.9802,
+        "recall": 0.99,
+        "f1-score": 0.9851,
         "support": 100.0
       },
       "devops_cloud": {
-        "precision": 0.8276,
+        "precision": 0.8205,
         "recall": 0.96,
-        "f1-score": 0.8889,
+        "f1-score": 0.8848,
         "support": 100.0
       },
       "it_support": {
-        "precision": 1.0,
-        "recall": 0.84,
-        "f1-score": 0.913,
+        "precision": 0.9884,
+        "recall": 0.85,
+        "f1-score": 0.914,
         "support": 100.0
       }
     },
@@ -60,27 +60,27 @@
       ],
       [
         6,
-        88,
-        4,
+        89,
+        3,
         0,
         2,
         0
       ],
       [
         3,
-        8,
+        7,
         86,
         0,
-        3,
+        4,
         0
       ],
       [
         0,
         0,
         0,
-        100,
+        99,
         0,
-        0
+        1
       ],
       [
         1,
@@ -94,17 +94,219 @@
         0,
         2,
         0,
-        2,
+        1,
         12,
-        84
+        85
       ]
     ],
     "set": "test",
     "failed_calls": 0,
     "input_tokens": 341726,
-    "output_tokens": 3920,
+    "output_tokens": 3921,
     "cost_usd": 0.0536,
     "cost_per_1000_usd": 0.0894,
-    "mean_latency_ms": 667.4
+    "mean_latency_ms": 721.4
+  },
+  "uk_check": {
+    "n": 20,
+    "accuracy": 0.95,
+    "macro_f1": 0.9524,
+    "per_class": {
+      "software_engineering": {
+        "precision": 1.0,
+        "recall": 0.75,
+        "f1-score": 0.8571,
+        "support": 4.0
+      },
+      "data_bi": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 3.0
+      },
+      "ai_ml": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 4.0
+      },
+      "qa_test": {
+        "precision": 0.75,
+        "recall": 1.0,
+        "f1-score": 0.8571,
+        "support": 3.0
+      },
+      "devops_cloud": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 3.0
+      },
+      "it_support": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 3.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        3,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        3,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        4,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        3,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        3,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        3
+      ]
+    ],
+    "set": "uk_check",
+    "failed_calls": 0,
+    "input_tokens": 9365,
+    "output_tokens": 129,
+    "cost_usd": 0.0015,
+    "cost_per_1000_usd": 0.0741,
+    "mean_latency_ms": 671.5,
+    "rows": [
+      {
+        "id": "uk01",
+        "label": "software_engineering",
+        "predicted": "software_engineering"
+      },
+      {
+        "id": "uk02",
+        "label": "software_engineering",
+        "predicted": "qa_test"
+      },
+      {
+        "id": "uk03",
+        "label": "ai_ml",
+        "predicted": "ai_ml"
+      },
+      {
+        "id": "uk04",
+        "label": "qa_test",
+        "predicted": "qa_test"
+      },
+      {
+        "id": "uk05",
+        "label": "devops_cloud",
+        "predicted": "devops_cloud"
+      },
+      {
+        "id": "uk06",
+        "label": "ai_ml",
+        "predicted": "ai_ml"
+      },
+      {
+        "id": "uk07",
+        "label": "devops_cloud",
+        "predicted": "devops_cloud"
+      },
+      {
+        "id": "uk08",
+        "label": "data_bi",
+        "predicted": "data_bi"
+      },
+      {
+        "id": "uk09",
+        "label": "data_bi",
+        "predicted": "data_bi"
+      },
+      {
+        "id": "uk10",
+        "label": "software_engineering",
+        "predicted": "software_engineering"
+      },
+      {
+        "id": "uk11",
+        "label": "ai_ml",
+        "predicted": "ai_ml"
+      },
+      {
+        "id": "uk12",
+        "label": "qa_test",
+        "predicted": "qa_test"
+      },
+      {
+        "id": "uk13",
+        "label": "qa_test",
+        "predicted": "qa_test"
+      },
+      {
+        "id": "uk14",
+        "label": "it_support",
+        "predicted": "it_support"
+      },
+      {
+        "id": "uk15",
+        "label": "it_support",
+        "predicted": "it_support"
+      },
+      {
+        "id": "uk16",
+        "label": "it_support",
+        "predicted": "it_support"
+      },
+      {
+        "id": "uk17",
+        "label": "data_bi",
+        "predicted": "data_bi"
+      },
+      {
+        "id": "uk18",
+        "label": "devops_cloud",
+        "predicted": "devops_cloud"
+      },
+      {
+        "id": "uk19",
+        "label": "software_engineering",
+        "predicted": "software_engineering"
+      },
+      {
+        "id": "uk20",
+        "label": "ai_ml",
+        "predicted": "ai_ml"
+      }
+    ]
   }
 }
