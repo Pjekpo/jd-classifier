@@ -6,11 +6,11 @@
     "input": 0.15,
     "output": 0.6
   },
-  "run_at": "2026-12-12 10:21",
+  "run_at": "2026-12-12 10:35",
   "test": {
     "n": 600,
-    "accuracy": 0.915,
-    "macro_f1": 0.9152,
+    "accuracy": 0.9117,
+    "macro_f1": 0.9117,
     "per_class": {
       "software_engineering": {
         "precision": 0.9029,
@@ -31,21 +31,21 @@
         "support": 100.0
       },
       "qa_test": {
-        "precision": 0.9804,
+        "precision": 0.9709,
         "recall": 1.0,
-        "f1-score": 0.9901,
+        "f1-score": 0.9852,
         "support": 100.0
       },
       "devops_cloud": {
-        "precision": 0.8348,
+        "precision": 0.8276,
         "recall": 0.96,
-        "f1-score": 0.893,
+        "f1-score": 0.8889,
         "support": 100.0
       },
       "it_support": {
         "precision": 1.0,
-        "recall": 0.86,
-        "f1-score": 0.9247,
+        "recall": 0.84,
+        "f1-score": 0.913,
         "support": 100.0
       }
     },
@@ -94,17 +94,17 @@
         0,
         2,
         0,
-        1,
-        11,
-        86
+        2,
+        12,
+        84
       ]
     ],
     "set": "test",
     "failed_calls": 0,
     "input_tokens": 341726,
-    "output_tokens": 3919,
+    "output_tokens": 3920,
     "cost_usd": 0.0536,
     "cost_per_1000_usd": 0.0894,
-    "mean_latency_ms": 720.6
+    "mean_latency_ms": 667.4
   }
 }
