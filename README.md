@@ -12,13 +12,13 @@ I run a daily job search that has logged over 340 tech roles. I wanted to sort t
 
 | | TF-IDF + logistic regression | gpt-4o-mini, zero-shot |
 |---|---|---|
-| Test accuracy (600 held-out ads) | **92.0%** | 91.5% |
-| Test macro-F1 | **0.920** | 0.915 |
-| Real UK ads from my own search (20, hand-labelled) | **18 of 20 correct** | not run |
+| Test accuracy (600 held-out ads) | **92.0%** | 91.3% |
+| Test macro-F1 | **0.920** | 0.914 |
+| Real UK ads from my own search (20, hand-labelled) | 18 of 20 correct | **19 of 20 correct** |
 | Cost per 1,000 predictions | about $0 (CPU) | $0.089 |
 | Latency per prediction | 0.2 ms | 721 ms (a network round trip to OpenAI) |
 
-**The answer: the small model is good enough.** It matches the LLM on accuracy (92.0% vs 91.5%) with no per-prediction cost and no network call. The LLM is slightly ahead on four of the six families (by at most 0.017 F1), while the classic model is clearly ahead on DevOps (0.924 vs 0.893) and IT support (0.966 vs 0.925).
+**The answer: the small model is good enough.** It matches the LLM on the 600 test ads (92.0% vs 91.3%) with no per-prediction cost and no network call. The LLM gets one more of the 20 UK ads right, which is too few ads to separate the two. By role family, the LLM is slightly ahead on four of the six (by at most 0.017 F1), while the classic model is clearly ahead on DevOps (0.924 vs 0.885) and IT support (0.966 vs 0.914). The LLM's scores also move a little between runs: three runs scored 91.5%, 91.2% and 91.3% on the same test ads, even at temperature 0.
 
 A majority-class baseline scores 16.7%. Full per-class results: [reports/benchmark.md](reports/benchmark.md) and [reports/metrics.json](reports/metrics.json).
 
