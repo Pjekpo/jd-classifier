@@ -12,11 +12,13 @@ I run a daily job search that has logged over 340 tech roles. I wanted to sort t
 
 | | TF-IDF + logistic regression | gpt-4o-mini, zero-shot |
 |---|---|---|
-| Test accuracy (600 held-out ads) | **92.0%** | see [benchmark](reports/benchmark.md) |
-| Test macro-F1 | **0.920** | see [benchmark](reports/benchmark.md) |
-| Real UK ads from my own search (20, hand-labelled) | **18 of 20 correct** | see [benchmark](reports/benchmark.md) |
-| Cost per 1,000 predictions | about $0 (CPU) | about $0.10 (estimate) |
-| Latency | 0.2 ms per ad | a network round trip per ad |
+| Test accuracy (600 held-out ads) | **92.0%** | 91.5% |
+| Test macro-F1 | **0.920** | 0.915 |
+| Real UK ads from my own search (20, hand-labelled) | **18 of 20 correct** | not run |
+| Cost per 1,000 predictions | about $0 (CPU) | $0.089 |
+| Latency per prediction | 0.2 ms | 721 ms (a network round trip to OpenAI) |
+
+**The answer: the small model is good enough.** It matches the LLM on accuracy (92.0% vs 91.5%) with no per-prediction cost and no network call. The LLM does better on software engineering and QA ads; the classic model does better on DevOps and IT support.
 
 A majority-class baseline scores 16.7%. Full per-class results: [reports/benchmark.md](reports/benchmark.md) and [reports/metrics.json](reports/metrics.json).
 
