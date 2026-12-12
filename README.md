@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Pjekpo/jd-classifier/actions/workflows/ci.yml/badge.svg)](https://github.com/Pjekpo/jd-classifier/actions/workflows/ci.yml)
 
-A machine learning model that reads a tech job description and predicts its role family: software engineering, data & BI, AI/ML, QA & testing, DevOps & cloud, or IT support. Built with pandas and scikit-learn, benchmarked against a zero-shot gpt-4o-mini classifier, and served from a FastAPI container that logs every prediction to Supabase.
+A machine learning model that reads a tech job description and predicts its role family: software engineering, data & BI, AI/ML, QA & testing, DevOps & cloud, or IT support. Built with pandas and scikit-learn, benchmarked against a zero-shot gpt-4o-mini classifier, and served from a FastAPI container that logs every prediction to MongoDB Atlas.
 
 ## Why I built it
 
@@ -35,7 +35,7 @@ flowchart LR
     E -->|5-fold CV picks C| F[models/jd_classifier.joblib]
     D --> G[gpt-4o-mini zero-shot<br/>same test rows]
     F --> H[FastAPI in Docker<br/>on Render]
-    H --> I[(Supabase<br/>prediction log)]
+    H --> I[(MongoDB Atlas<br/>prediction log)]
 ```
 
 1. **Data** (`jdclf/data.py`): English tech job ads from the [Djinni recruitment dataset](https://huggingface.co/datasets/lang-uk/recruitment-dataset-job-descriptions-english) (2022 and 2023). Cleaned (URLs, emails and markup removed), near-duplicate ads removed, then a balanced, seeded sample of 500 ads per role family.
@@ -43,13 +43,13 @@ flowchart LR
 3. **Model** (`jdclf/model.py`, `jdclf/train.py`): TF-IDF on unigrams and bigrams into a logistic regression. The regularisation strength is chosen by 5-fold cross-validation on the training split only; the test split is used once.
 4. **UK check set**: 20 real UK ads from my own job search on Indeed, labelled by hand. Five came from my Daily Job Matches Log (most of the rest had expired), and 15 are current listings from the same kinds of searches. The ad text belongs to the employers, so it stays out of this repo; only the labels are in [data/uk_check_labels.csv](data/uk_check_labels.csv).
 5. **LLM baseline** (`jdclf/llm_baseline.py`): gpt-4o-mini gets only the label definitions (zero-shot), at temperature 0, with a JSON schema that forces one of the six labels. It records accuracy, tokens, cost and latency on exactly the same rows.
-6. **Serving** (`app/`): FastAPI loads the model once at start-up. Each prediction is written to Supabase in a background task after the response is sent, so logging never slows down or breaks a prediction.
+6. **Serving** (`app/`): FastAPI loads the model once at start-up. Each prediction is written to MongoDB in a background task after the response is sent, with 3-second timeouts, so logging never slows down or breaks a prediction.
 
 ## Run it locally
 
 ```bash
 pip install -r requirements-dev.txt
-python -m pytest                    # 29 tests: labels, API, Supabase logging, model quality bar, LLM client
+python -m pytest                    # 35 tests: labels, API, MongoDB logging, model quality bar, LLM client
 python -m jdclf.train               # retrain and rewrite reports/metrics.json
 uvicorn app.main:app --reload       # web page at http://localhost:8000, API docs at /docs
 ```
@@ -88,24 +88,39 @@ curl -X POST http://localhost:8000/predict \
 | `GET /` | A small web page: paste an ad, see the prediction |
 | `POST /predict` | Classify a description (50 to 20,000 characters). Rate limited to 30 requests per minute per IP |
 | `GET /labels` | The six role families |
-| `GET /health` | Model version and whether Supabase logging is on |
+| `GET /health` | Model version and whether MongoDB logging is on |
 
 ## Deploy
 
-**1. Supabase.** Create a project, then run [`supabase/migrations/20261204000000_jd_predictions.sql`](supabase/migrations/20261204000000_jd_predictions.sql) in the SQL editor. It creates:
-- `jd_predictions`: one row per prediction (label, confidence, all six probabilities, input length and hash, the input text, latency, model version) plus an empty `true_label` column for labelling later. Row level security is on with no policies, so only the API's secret key can read or write it.
-- `jd_prediction_daily`: daily volume, label mix and average confidence per model version, for spotting drift.
-- `jd_prediction_accuracy`: live accuracy on the rows you have labelled.
+**1. MongoDB Atlas.** Create a free cluster (AWS, London region), a database user with read and write access, and copy the `mongodb+srv://...` connection string. Then, from your own machine (add your current IP under Network Access first), run once:
+
+```bash
+export MONGODB_URI="mongodb+srv://..."
+python -m app.mongo_setup
+```
+
+This creates the `jd_classifier.predictions` collection with indexes on time, label and `true_label`, plus a JSON Schema validator, so MongoDB rejects any document that doesn't match: the label must be one of the six families, confidence must be between 0 and 1, and so on. Each document holds the time, model version, predicted label, confidence, all six probabilities, title, source, input length and SHA-256 hash, the input text, latency, and an empty `true_label` for labelling later (in Atlas Data Explorer).
 
 **2. Render.** New > Blueprint > this repo. [`render.yaml`](render.yaml) creates a free Docker web service with a `/health` check that only deploys commits whose GitHub Actions checks passed. In the Render dashboard, set:
 
 | Variable | Value |
 |---|---|
-| `SUPABASE_URL` | `https://<project-ref>.supabase.co` |
-| `SUPABASE_SECRET_KEY` | the project's secret key (Project Settings > API Keys). Server-side only |
+| `MONGODB_URI` | the Atlas connection string. Server-side only |
+| `MONGODB_DB` | `jd_classifier` (set by the blueprint) |
 | `LOG_INPUT_TEXT` | `true` to store the pasted text (needed to turn logs into training data), `false` to store only its hash |
 
+**3. Let Render reach Atlas.** In Render, open the service's Connect menu > Outbound tab and copy its outbound IP ranges. Add each one to Atlas Network Access. That keeps the cluster closed to everyone except your laptop and Render's region, instead of opening it to the whole internet.
+
 The container uses about 120 MB of RAM, well inside the free plan's 512 MB.
+
+## Monitor it
+
+```bash
+python -m app.monitor                       # daily volume, label mix, confidence, live accuracy
+python -m app.monitor --export labelled.csv # rows you've labelled, ready to retrain on
+```
+
+The daily summary shows predictions, average confidence and low-confidence counts per label and model version, so a shift in the kind of ads coming in shows up as drift. Once you've set `true_label` on some rows, it also shows the model's live accuracy.
 
 ## Run the LLM benchmark
 
@@ -122,7 +137,7 @@ OpenAI has deprecated gpt-4o-mini, with API shutdown on 14 January 2027. After t
 ## CI
 
 Every push runs [GitHub Actions](.github/workflows/ci.yml):
-1. The test suite, including a quality bar: the saved model must score at least 0.88 macro-F1 on the test split.
+1. The test suite, including a quality bar (the saved model must score at least 0.88 macro-F1 on the test split) and integration tests against a real MongoDB 8 service container.
 2. A full retrain from the committed data, checking the result still meets that bar.
 3. A Docker build and a smoke test that calls `/predict` on the running container.
 
@@ -130,12 +145,11 @@ Every push runs [GitHub Actions](.github/workflows/ci.yml):
 
 ```
 jdclf/            data building, labelling rules, model, training, LLM baseline, report
-app/              FastAPI service, Supabase logger, web page
+app/              FastAPI service, MongoDB logger, collection setup, monitoring, web page
 notebooks/        EDA, tuning, evaluation and error analysis (executed)
 data/             training sample, saved split, UK check labels
 models/           the trained model served by the API
 reports/          metrics, confusion matrices, ML vs LLM benchmark
-supabase/         database migration for the prediction log
 tests/            pytest suite
 ```
 
@@ -144,7 +158,7 @@ tests/            pytest suite
 - **Weak labels.** Labels come from job titles and a keyword field, not from a person reading each ad, so some test "errors" are label noise.
 - **Different market.** Training ads are from Djinni (mostly Eastern European and remote roles, 2022 and 2023). The UK check set suggests the model transfers, but 20 ads is too small for a precise number.
 - **No "other" class.** Every input gets one of the six labels, even a non-tech ad. Use the confidence score to flag uncertain predictions.
-- **Next step.** Label the rows the API logs to Supabase (`true_label`) and retrain on real UK ads.
+- **Next step.** Label the rows the API logs to MongoDB (`true_label`), export them with `python -m app.monitor --export`, and retrain on real UK ads.
 
 ## Data and licence
 

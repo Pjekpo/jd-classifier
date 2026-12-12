@@ -9,9 +9,9 @@ services:
     healthCheckPath: /health
     autoDeployTrigger: checksPass   # only deploy commits whose GitHub Actions checks passed
     envVars:
-      - key: SUPABASE_URL
-        sync: false               # set in the Render dashboard
-      - key: SUPABASE_SECRET_KEY
-        sync: false
+      - key: MONGODB_URI
+        sync: false               # set in the Render dashboard: the Atlas connection string
+      - key: MONGODB_DB
+        value: jd_classifier
       - key: LOG_INPUT_TEXT
         value: "true"

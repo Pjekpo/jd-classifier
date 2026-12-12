@@ -2,7 +2,10 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import main
-from app.logging_sink import SupabaseSink
+import mongomock
+from pymongo.errors import AutoReconnect
+
+from app.logging_sink import MongoSink
 from jdclf.labels import ROLE_FAMILIES
 
 QA_AD = ("We are hiring a Junior QA Engineer to write and execute test cases, run regression "
@@ -13,8 +16,7 @@ SUPPORT_AD = ("1st line IT support engineer for our service desk. Resolve ticket
 
 @pytest.fixture
 def client(monkeypatch):
-    monkeypatch.delenv("SUPABASE_URL", raising=False)
-    monkeypatch.delenv("SUPABASE_SECRET_KEY", raising=False)
+    monkeypatch.delenv("MONGODB_URI", raising=False)
     with TestClient(main.app) as c:
         yield c
 
@@ -56,49 +58,54 @@ def test_rate_limit(client):
     client.app.state.hits.clear()
 
 
-def test_logs_to_supabase(monkeypatch):
-    monkeypatch.setenv("SUPABASE_URL", "https://example.supabase.co/")
-    monkeypatch.setenv("SUPABASE_SECRET_KEY", "sb_secret_test")
-    calls = []
-
-    class FakeResponse:
-        def raise_for_status(self):
-            pass
-
-    def fake_post(url, json, headers, timeout):
-        calls.append((url, json, headers))
-        return FakeResponse()
-
-    monkeypatch.setattr("app.logging_sink.httpx.post", fake_post)
+def test_logs_prediction_to_mongodb(monkeypatch):
+    mongo = mongomock.MongoClient(tz_aware=True)
+    monkeypatch.setattr(MongoSink, "from_env", classmethod(lambda cls: MongoSink(client=mongo)))
     with TestClient(main.app) as c:
+        assert c.get("/health").json()["logging"] is True
         body = c.post("/predict", json={"text": QA_AD, "title": "Junior QA", "source": "test"}).json()
 
     assert body["logged"] is True
-    url, row, headers = calls[0]
-    assert url == "https://example.supabase.co/rest/v1/jd_predictions"
-    assert headers["apikey"] == "sb_secret_test"
-    assert row["predicted_label"] == body["label"]
-    assert row["title"] == "Junior QA" and row["source"] == "test"
-    assert row["text_chars"] == len(QA_AD) and len(row["text_sha256"]) == 64
-    assert row["input_text"] == QA_AD
+    doc = mongo["jd_classifier"]["predictions"].find_one()
+    assert doc["predicted_label"] == body["label"] == "qa_test"
+    assert doc["probabilities"] == body["probabilities"]
+    assert doc["title"] == "Junior QA" and doc["source"] == "test"
+    assert doc["text_chars"] == len(QA_AD) and len(doc["text_sha256"]) == 64
+    assert doc["input_text"] == QA_AD and doc["true_label"] is None
+    assert doc["created_at"].tzinfo is not None
 
 
-def test_supabase_failure_does_not_break_prediction(monkeypatch):
-    import httpx
+def test_mongodb_failure_does_not_break_prediction(monkeypatch):
+    class DownCollection:
+        def insert_one(self, doc):
+            raise AutoReconnect("cluster unreachable")
 
-    def failing_post(*args, **kwargs):
-        raise httpx.ConnectError("down")
-
-    monkeypatch.setattr("app.logging_sink.httpx.post", failing_post)
-    sink = SupabaseSink("https://x.supabase.co", "k")
+    sink = MongoSink(client=mongomock.MongoClient())
+    sink.collection = DownCollection()
     assert sink.insert({"a": 1}) is False
+
+    monkeypatch.setattr(MongoSink, "from_env", classmethod(lambda cls: sink))
+    with TestClient(main.app) as c:
+        r = c.post("/predict", json={"text": SUPPORT_AD})
+    assert r.status_code == 200 and r.json()["label"] == "it_support"
+
+
+def test_no_uri_means_no_logging(monkeypatch):
+    monkeypatch.delenv("MONGODB_URI", raising=False)
+    assert MongoSink.from_env() is None
+
+
+@pytest.mark.parametrize("uri", ["http://example.com", "mongodb://localhost:notaport"])
+def test_bad_uri_disables_logging_instead_of_crashing(monkeypatch, uri):
+    monkeypatch.setenv("MONGODB_URI", uri)
+    assert MongoSink.from_env() is None
 
 
 def test_text_logging_can_be_turned_off(monkeypatch):
-    monkeypatch.setenv("SUPABASE_URL", "https://x.supabase.co")
-    monkeypatch.setenv("SUPABASE_SECRET_KEY", "k")
+    monkeypatch.setenv("MONGODB_URI", "mongodb://localhost:27017")
     monkeypatch.setenv("LOG_INPUT_TEXT", "false")
-    sink = SupabaseSink.from_env()
+    sink = MongoSink.from_env()
     row = sink.build_row(text="abc", title=None, source=None, label="qa_test", confidence=0.9,
                          probabilities={}, model_version="v", latency_ms=1.0)
-    assert row["input_text"] is None
+    assert row["input_text"] is None and row["text_chars"] == 3
+    sink.close()

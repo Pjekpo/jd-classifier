@@ -15,7 +15,7 @@ from fastapi import BackgroundTasks, FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
-from app.logging_sink import SupabaseSink
+from app.logging_sink import MongoSink
 from jdclf.labels import DISPLAY_NAMES, ROLE_FAMILIES
 from jdclf.model import JDClassifier
 
@@ -29,11 +29,13 @@ STATIC = Path(__file__).parent / "static"
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.model = JDClassifier.load()
-    app.state.sink = SupabaseSink.from_env()
+    app.state.sink = MongoSink.from_env()
     app.state.hits = defaultdict(deque)
-    log.info("Loaded model %s; Supabase logging %s", app.state.model.version,
+    log.info("Loaded model %s; MongoDB logging %s", app.state.model.version,
              "on" if app.state.sink else "off")
     yield
+    if app.state.sink:
+        app.state.sink.close()
 
 
 app = FastAPI(
@@ -92,7 +94,7 @@ def predict(body: PredictRequest, request: Request, background: BackgroundTasks)
     pred = model.predict(body.text)
     latency_ms = (time.perf_counter() - t0) * 1000
 
-    sink: SupabaseSink | None = request.app.state.sink
+    sink: MongoSink | None = request.app.state.sink
     if sink:
         row = sink.build_row(text=body.text, title=body.title, source=body.source, label=pred.label,
                              confidence=pred.confidence, probabilities=pred.probabilities,
