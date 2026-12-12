@@ -4,8 +4,10 @@
     python -m app.mongo_setup
 
 Safe to run again: it updates the validator and skips indexes that exist.
-The API also works without this step (MongoDB creates the collection on the
-first insert), but then nothing checks the shape of what gets written.
+The API runs the same setup on start-up, so on a fresh database this command
+is optional. Run it by hand to change the validator on an existing collection:
+that needs a user with the dbAdmin role, while the API's own user only needs
+readWrite.
 """
 
 from __future__ import annotations
@@ -14,7 +16,7 @@ import os
 
 from pymongo import ASCENDING, DESCENDING, MongoClient
 from pymongo.database import Database
-from pymongo.errors import CollectionInvalid
+from pymongo.errors import CollectionInvalid, OperationFailure
 
 from app.logging_sink import COLLECTION, DEFAULT_DB
 from jdclf.labels import ROLE_FAMILIES
@@ -56,9 +58,14 @@ def setup(db: Database) -> list[str]:
                              validationLevel="strict", validationAction="error")
         done.append(f"created collection '{COLLECTION}' with schema validation")
     except CollectionInvalid:  # already exists: refresh the validator
-        db.command("collMod", COLLECTION, validator=PREDICTION_SCHEMA,
-                   validationLevel="strict", validationAction="error")
-        done.append(f"updated schema validation on '{COLLECTION}'")
+        try:
+            db.command("collMod", COLLECTION, validator=PREDICTION_SCHEMA,
+                       validationLevel="strict", validationAction="error")
+            done.append(f"updated schema validation on '{COLLECTION}'")
+        except OperationFailure as exc:
+            if exc.code != 13:  # 13 = Unauthorized: a readWrite user cannot run collMod
+                raise
+            done.append("kept the existing schema validation (updating it needs dbAdmin)")
     existing = set(db[COLLECTION].index_information())
     for keys, name in INDEXES:
         if name not in existing:

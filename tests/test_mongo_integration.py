@@ -77,3 +77,37 @@ def test_api_logs_to_real_mongodb_and_monitoring_reads_it(db, monkeypatch, tmp_p
     rows = list(csv.DictReader(out.open(encoding="utf-8")))
     assert {r["label"] for r in rows} == {"qa_test", "devops_cloud"}
     assert all(r["description"] for r in rows)
+
+
+@pytest.fixture
+def app_user_uri(db):
+    """A user with only readWrite on the test database, like the API's Atlas user."""
+    from pymongo.uri_parser import parse_uri
+
+    admin = db.client.admin
+    if not admin.command("connectionStatus")["authInfo"]["authenticatedUsers"]:
+        pytest.skip("server has no authentication, so roles are not enforced")
+    admin.command("createUser", "jd_app_test", pwd="test-only-pw",
+                  roles=[{"role": "readWrite", "db": TEST_DB}])
+    host, port = parse_uri(URI)["nodelist"][0]
+    yield f"mongodb://jd_app_test:test-only-pw@{host}:{port}/?authSource=admin"
+    admin.command("dropUser", "jd_app_test")
+
+
+def test_api_sets_up_a_fresh_database_with_only_readwrite(db, app_user_uri, monkeypatch):
+    monkeypatch.setenv("MONGODB_URI", app_user_uri)
+    monkeypatch.setenv("MONGODB_DB", TEST_DB)
+    with TestClient(main.app) as c:  # first start: empty database
+        c.app.state.hits.clear()
+        assert c.post("/predict", json={"text": QA_AD}).json()["logged"] is True
+
+    info = db.command("listCollections", filter={"name": COLLECTION})["cursor"]["firstBatch"][0]
+    assert "$jsonSchema" in info["options"]["validator"]
+    assert {"created_at_desc", "label_created_at", "true_label"} <= set(db[COLLECTION].index_information())
+
+    with TestClient(main.app) as c:  # restart: collection exists, collMod not allowed
+        assert c.app.state.sink.ensure_collection() == [
+            "kept the existing schema validation (updating it needs dbAdmin)"]
+        c.app.state.hits.clear()
+        assert c.post("/predict", json={"text": SUPPORT_AD}).json()["logged"] is True
+    assert db[COLLECTION].count_documents({}) == 2

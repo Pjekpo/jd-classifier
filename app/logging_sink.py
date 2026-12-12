@@ -70,5 +70,20 @@ class MongoSink:
             log.warning("MongoDB insert failed: %s", exc)
             return False
 
+    def ensure_collection(self) -> list[str]:
+        """Create the collection with its validator and indexes if they are missing.
+
+        Called once at start-up. Best-effort like everything else here: a failure
+        is logged and the API carries on without it.
+        """
+        from app.mongo_setup import setup  # local import: mongo_setup imports this module
+        try:
+            done = setup(self.collection.database)
+            log.info("MongoDB collection ready: %s", "; ".join(done) or "nothing to change")
+            return done
+        except Exception as exc:  # noqa: BLE001 - never stop the API over logging
+            log.warning("MongoDB setup skipped: %s", exc)
+            return []
+
     def close(self) -> None:
         self._client.close()

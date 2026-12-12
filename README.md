@@ -49,7 +49,7 @@ flowchart LR
 
 ```bash
 pip install -r requirements-dev.txt
-python -m pytest                    # 35 tests: labels, API, MongoDB logging, model quality bar, LLM client
+python -m pytest                    # 36 tests: labels, API, MongoDB logging, model quality bar, LLM client
 python -m jdclf.train               # retrain and rewrite reports/metrics.json
 uvicorn app.main:app --reload       # web page at http://localhost:8000, API docs at /docs
 ```
@@ -92,14 +92,11 @@ curl -X POST http://localhost:8000/predict \
 
 ## Deploy
 
-**1. MongoDB Atlas.** Create a free cluster (AWS, London region), a database user with read and write access, and copy the `mongodb+srv://...` connection string. Then, from your own machine (add your current IP under Network Access first), run once:
+**1. MongoDB Atlas.** Create a free cluster on AWS in Frankfurt (the same region as the Render service, so every write stays in one region) and a database user with only the `readWrite` role on the `jd_classifier` database. Copy the `mongodb+srv://...` connection string with that user's password in it.
 
-```bash
-export MONGODB_URI="mongodb+srv://..."
-python -m app.mongo_setup
-```
+There is no manual database step. On its first start, the API creates the `jd_classifier.predictions` collection with indexes on time, label and `true_label`, plus a JSON Schema validator, so MongoDB rejects any document that doesn't match: the label must be one of the six families, confidence must be between 0 and 1, and so on. `python -m app.mongo_setup` runs the same setup by hand; changing the validator on an existing collection needs a user with `dbAdmin`.
 
-This creates the `jd_classifier.predictions` collection with indexes on time, label and `true_label`, plus a JSON Schema validator, so MongoDB rejects any document that doesn't match: the label must be one of the six families, confidence must be between 0 and 1, and so on. Each document holds the time, model version, predicted label, confidence, all six probabilities, title, source, input length and SHA-256 hash, the input text, latency, and an empty `true_label` for labelling later (in Atlas Data Explorer).
+Each document holds the time, model version, predicted label, confidence, all six probabilities, title, source, input length and SHA-256 hash, the input text, latency, and an empty `true_label` for labelling later (in Atlas Data Explorer).
 
 **2. Render.** New > Blueprint > this repo. [`render.yaml`](render.yaml) creates a free Docker web service with a `/health` check that only deploys commits whose GitHub Actions checks passed. In the Render dashboard, set:
 
@@ -109,7 +106,7 @@ This creates the `jd_classifier.predictions` collection with indexes on time, la
 | `MONGODB_DB` | `jd_classifier` (set by the blueprint) |
 | `LOG_INPUT_TEXT` | `true` to store the pasted text (needed to turn logs into training data), `false` to store only its hash |
 
-**3. Let Render reach Atlas.** In Render, open the service's Connect menu > Outbound tab and copy its outbound IP ranges. Add each one to Atlas Network Access. That keeps the cluster closed to everyone except your laptop and Render's region, instead of opening it to the whole internet.
+**3. Let Render reach Atlas.** In Render, open the service's Connect menu > Outbound tab and copy its outbound IP ranges. Add each one to Atlas Network Access. Then remove any `0.0.0.0/0` entry. That keeps the cluster closed to everyone except Render's region and any IPs you add yourself, instead of the whole internet.
 
 The container uses about 120 MB of RAM, well inside the free plan's 512 MB.
 
@@ -137,7 +134,7 @@ OpenAI has deprecated gpt-4o-mini, with API shutdown on 14 January 2027. After t
 ## CI
 
 Every push runs [GitHub Actions](.github/workflows/ci.yml):
-1. The test suite, including a quality bar (the saved model must score at least 0.88 macro-F1 on the test split) and integration tests against a real MongoDB 8 service container.
+1. The test suite, including a quality bar (the saved model must score at least 0.88 macro-F1 on the test split) and integration tests against a real MongoDB 8 service container with authentication on, including a check that the API can set up a fresh database with only the `readWrite` role.
 2. A full retrain from the committed data, checking the result still meets that bar.
 3. A Docker build and a smoke test that calls `/predict` on the running container.
 

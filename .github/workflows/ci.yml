@@ -12,11 +12,14 @@ jobs:
       mongodb:
         image: mongo:8
         ports: ["27017:27017"]
+        env:   # authentication on, so the tests can check the API's readWrite-only user
+          MONGO_INITDB_ROOT_USERNAME: ci
+          MONGO_INITDB_ROOT_PASSWORD: ci-only-password
         options: >-
-          --health-cmd "mongosh --quiet --eval 'db.runCommand({ping: 1})'"
+          --health-cmd "mongosh --quiet -u ci -p ci-only-password --eval 'db.runCommand({ping: 1})'"
           --health-interval 5s --health-timeout 5s --health-retries 10
     env:
-      MONGODB_TEST_URI: mongodb://localhost:27017
+      MONGODB_TEST_URI: mongodb://ci:ci-only-password@localhost:27017/?authSource=admin
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

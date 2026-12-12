@@ -30,6 +30,10 @@ STATIC = Path(__file__).parent / "static"
 async def lifespan(app: FastAPI):
     app.state.model = JDClassifier.load()
     app.state.sink = MongoSink.from_env()
+    if app.state.sink:
+        # Creates the collection, validator and indexes on a fresh database.
+        # Bounded by the client's 3-second timeouts if the cluster is unreachable.
+        app.state.sink.ensure_collection()
     app.state.hits = defaultdict(deque)
     log.info("Loaded model %s; MongoDB logging %s", app.state.model.version,
              "on" if app.state.sink else "off")
