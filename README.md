@@ -18,7 +18,7 @@ I run a daily job search that has logged over 340 tech roles. I wanted to sort t
 | Cost per 1,000 predictions | about $0 (CPU) | $0.089 |
 | Latency per prediction | 0.2 ms | 721 ms (a network round trip to OpenAI) |
 
-**The answer: the small model is good enough.** It matches the LLM on accuracy (92.0% vs 91.5%) with no per-prediction cost and no network call. The LLM does better on software engineering and QA ads; the classic model does better on DevOps and IT support.
+**The answer: the small model is good enough.** It matches the LLM on accuracy (92.0% vs 91.5%) with no per-prediction cost and no network call. The LLM is slightly ahead on four of the six families (by at most 0.017 F1), while the classic model is clearly ahead on DevOps (0.924 vs 0.893) and IT support (0.966 vs 0.925).
 
 A majority-class baseline scores 16.7%. Full per-class results: [reports/benchmark.md](reports/benchmark.md) and [reports/metrics.json](reports/metrics.json).
 
