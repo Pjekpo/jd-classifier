@@ -48,7 +48,7 @@ def write_benchmark_report() -> str:
     llm_latency = llm_get("test", "mean_latency_ms")
     lines += [
         f"| Cost per 1,000 predictions | about $0 (runs on the API's own CPU) | "
-        f"{'not run' if llm_cost is None else f'${llm_cost:.3f}'} |",
+        f"{'not run' if llm is None else 'price not set in PRICES' if llm_cost is None else f'${llm_cost:.3f}'} |",
         f"| Latency per prediction | {ml['inference_ms_per_doc']:.2f} ms (batch, CPU) | "
         f"{'not run' if llm_latency is None else f'{llm_latency:.0f} ms (network round trip)'} |",
         f"| Training data needed | {ml['train_rows']} labelled ads | none |",

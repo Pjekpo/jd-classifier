@@ -131,6 +131,8 @@ python -m jdclf.llm_baseline              # all 600 test ads + the UK check set
 
 The full run is 620 calls, roughly 400,000 input tokens, which costs about 7 US cents at gpt-4o-mini's price of $0.15 per million input tokens and $0.60 per million output tokens. It writes `reports/llm_benchmark.json` and fills in the LLM column of `reports/benchmark.md`.
 
+**From GitHub instead:** Actions tab > **LLM benchmark** > **Run workflow**. It needs two repository secrets: `OPENAI_API_KEY`, and `UK_CHECK_TXT` holding the contents of the private UK check file, which the workflow writes back into `data/private/` for the run. It commits the new results to `reports/` when it finishes.
+
 OpenAI has deprecated gpt-4o-mini, with API shutdown on 14 January 2027. After that, pass its replacement with `--model` and add the price to `PRICES` in `jdclf/llm_baseline.py`.
 
 ## CI

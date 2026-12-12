@@ -1,0 +1,75 @@
+name: LLM benchmark
+
+# Runs only when started by hand: Actions tab > LLM benchmark > Run workflow.
+# Needs two repository secrets:
+#   OPENAI_API_KEY  your OpenAI key
+#   UK_CHECK_TXT    the contents of data/private/uk_check.txt (kept out of the public repo)
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: OpenAI model to benchmark
+        required: true
+        default: gpt-4o-mini
+
+permissions:
+  contents: write   # to commit the new results
+
+concurrency:
+  group: llm-benchmark
+  cancel-in-progress: false
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+
+      - name: Check the OpenAI key is set
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          if [ -z "$OPENAI_API_KEY" ]; then
+            echo "::error::Add a repository secret named OPENAI_API_KEY first"
+            exit 1
+          fi
+
+      - name: Restore the private UK check set from its secret
+        env:
+          UK_CHECK_TXT: ${{ secrets.UK_CHECK_TXT }}
+        run: |
+          if [ -z "$UK_CHECK_TXT" ]; then
+            echo "::warning::No UK_CHECK_TXT secret, so only the 600 test ads will be benchmarked"
+          else
+            mkdir -p data/private
+            printf '%s\n' "$UK_CHECK_TXT" > data/private/uk_check.txt
+            echo "UK check set restored: $(grep -c '^### uk' data/private/uk_check.txt) ads"
+          fi
+
+      - name: Run the benchmark
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          MODEL: ${{ inputs.model }}
+        run: python -m jdclf.llm_baseline --model "$MODEL"
+
+      - name: Commit the results
+        env:
+          MODEL: ${{ inputs.model }}
+        run: |
+          # Commit as whoever clicked Run, via their GitHub no-reply address,
+          # so the commit counts as theirs without an email in this file.
+          git config user.name "$GITHUB_ACTOR"
+          git config user.email "${GITHUB_ACTOR_ID}+${GITHUB_ACTOR}@users.noreply.github.com"
+          git add reports/llm_benchmark.json reports/benchmark.md
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+            exit 0
+          fi
+          git commit -m "Benchmark rerun on GitHub Actions ($MODEL)"
+          git push
